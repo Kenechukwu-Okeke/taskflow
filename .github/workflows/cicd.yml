@@ -40,9 +40,11 @@ jobs:
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        SONAR_ORG: ${{ secrets.SONAR_ORG }}
       with:
         args: >
           -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+          -Dsonar.organization=${{ vars.SONAR_ORG_KEY }}
           -Dsonar.sources=.
           -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/coverage/**,**/build/**
 
