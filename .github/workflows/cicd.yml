@@ -27,4 +27,4 @@ jobs:
     - name: Run tests
       run: npm test
       env:
-        TEST_MONGO_URI: ${{ secrets.TEST_MONGODB_URI }}
+        TEST_MONGO_URI: ${{ secrets.TEST_MONGO_URI }}
