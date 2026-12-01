@@ -14,9 +14,11 @@ COPY src ./src
 
 # Run as the unprivileged user that ships with the node image
 USER root
-RUN apk update && apk upgrade --no-cache
-
-RUN chown -R node:node /app
+RUN apk update && apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/bin/npm /usr/local/bin/npx \
+           /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
+RUN chown node:node /app
 USER node
 
 EXPOSE 5000
