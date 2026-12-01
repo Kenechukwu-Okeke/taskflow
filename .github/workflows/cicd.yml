@@ -67,7 +67,7 @@ jobs:
           context: ./server
           file: ./server/Dockerfile
           push: false
-          tags: taskflow-server:{{ github.sha }}
+          tags: taskflow-server:latest
 
       - name: Build frontend Docker image
         id: frontend_image_build
@@ -76,7 +76,7 @@ jobs:
           context: ./client
           file: ./client/Dockerfile
           push: false
-          tags: taskflow-client:{{ github.sha }}
+          tags: taskflow-client:latest
           build-args: |
             VITE_API_URL=/api/v1
 
@@ -84,7 +84,7 @@ jobs:
         id: trivy_backend_scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: 'taskflow-server:${{ github.sha }}'
+          image-ref: 'taskflow-server:latest'
           format: 'table'
           exit-code: '1'
           ignore-unfixed: true
@@ -96,7 +96,7 @@ jobs:
         if: always() && steps.backend_image_build.outcome == 'success' && steps.frontend_image_build.outcome == 'success'
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: 'taskflow-client:${{ github.sha }}'
+          image-ref: 'taskflow-client:latest'
           format: 'table'
           exit-code: '1'
           ignore-unfixed: true
