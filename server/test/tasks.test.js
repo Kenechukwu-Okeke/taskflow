@@ -1,3 +1,7 @@
+require("dotenv").config({
+  path: require("node:path").resolve(__dirname, "../.env")
+});
+
 process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = "test_jwt_secret_key_for_testing_tasks_api_only";
 
@@ -12,6 +16,13 @@ const User = require("../src/models/User");
 const Task = require("../src/models/Task");
 
 const TEST_MONGO_URI = process.env.TEST_MONGO_URI || "mongodb://localhost:27017/taskflow_test";
+
+
+console.log("MongoDB test configuration:", {
+  uriLoaded: !!process.env.TEST_MONGO_URI,
+  usingAtlas: TEST_MONGO_URI.startsWith("mongodb+srv://"),
+  database: new URL(TEST_MONGO_URI).pathname
+});
 
 // Safety check: refuse to run unless the database name ends in _test
 const dbNameMatch = TEST_MONGO_URI.match(/\/([a-zA-Z0-9_-]+)(?:\?.*)?$/);
