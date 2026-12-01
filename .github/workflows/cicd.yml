@@ -67,6 +67,7 @@ jobs:
           context: ./server
           file: ./server/Dockerfile
           push: false
+          load: true
           tags: taskflow-server:latest
 
       - name: Build frontend Docker image
@@ -76,6 +77,7 @@ jobs:
           context: ./client
           file: ./client/Dockerfile
           push: false
+          load: true
           tags: taskflow-client:latest
           build-args: |
             VITE_API_URL=/api/v1
