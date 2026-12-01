@@ -61,6 +61,7 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Build backend Docker image
+        id: backend_image_build
         uses: docker/build-push-action@v6
         with:
           context: ./server
@@ -69,6 +70,7 @@ jobs:
           tags: taskflow-server:latest
 
       - name: Build frontend Docker image
+        id: frontend_image_build
         uses: docker/build-push-action@v6
         with:
           context: ./client
@@ -77,6 +79,29 @@ jobs:
           tags: taskflow-client:latest
           build-args: |
             VITE_API_URL=/api/v1
+
+      - name: Run Trivy vulnerability scanner
+        id: trivy_backend_scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'docker.io/my-organization/my-app:${{ github.sha }}'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Run Trivy vulnerability scanner
+        id: trivy_frontend_scan
+        if: always() && steps.backend_image_build.outcome == 'success' && steps.frontend_image_build.outcome == 'success'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'docker.io/my-organization/my-app:${{ github.sha }}'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
 
 
 
