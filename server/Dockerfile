@@ -13,6 +13,9 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY src ./src
 
 # Run as the unprivileged user that ships with the node image
+USER root
+RUN apk update && apk upgrade --no-cache
+
 RUN chown -R node:node /app
 USER node
 
