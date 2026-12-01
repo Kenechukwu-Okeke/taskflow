@@ -138,3 +138,4 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+/scripts/sonarqube_docker_compose_setup.yaml
