@@ -80,7 +80,7 @@ jobs:
           context: ./server
           file: ./server/Dockerfile
           load: true
-          tags: ${{ env.ECR_REPOSITORY }}/${{ env.BACKEND_IMAGE }}:{{ env.IMAGE_TAG }}
+          tags: ${{ env.ECR_REPOSITORY }}/${{ env.BACKEND_IMAGE }}:${{ env.IMAGE_TAG }}
 
       - name: Build frontend Docker image
         id: frontend_image_build
@@ -89,7 +89,7 @@ jobs:
           context: ./client
           file: ./client/Dockerfile
           load: true
-          tags: ${{ env.ECR_REPOSITORY }}/${{ env.FRONTEND_IMAGE }}:{{ env.IMAGE_TAG }}
+          tags: ${{ env.ECR_REPOSITORY }}/${{ env.FRONTEND_IMAGE }}:${{ env.IMAGE_TAG }}
           build-args: |
             VITE_API_URL=/api/v1
 
@@ -99,7 +99,7 @@ jobs:
         
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ${{ env.ECR_REPOSITORY }}/${{ env.BACKEND_IMAGE }}:{{ env.IMAGE_TAG }}
+          image-ref: ${{ env.ECR_REPOSITORY }}/${{ env.BACKEND_IMAGE }}:${{ env.IMAGE_TAG }}
           format: 'table'
           exit-code: '1'
           ignore-unfixed: true
@@ -111,7 +111,7 @@ jobs:
         if: always() && steps.backend_image_build.outcome == 'success' && steps.frontend_image_build.outcome == 'success'
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ${{ env.ECR_REPOSITORY }}/${{ env.FRONTEND_IMAGE }}:{{ env.IMAGE_TAG }}
+          image-ref: ${{ env.ECR_REPOSITORY }}/${{ env.FRONTEND_IMAGE }}:${{ env.IMAGE_TAG }}
           format: 'table'
           exit-code: '1'
           ignore-unfixed: true
