@@ -15,7 +15,7 @@ env:
   ECR_REPOSITORY: 692707725907.dkr.ecr.us-east-1.amazonaws.com
   FRONTEND_IMAGE: taskflow-frontend
   BACKEND_IMAGE: taskflow-backend
-  IMAGE_TAG: ${{ github.sha }
+  IMAGE_TAG: ${{ github.sha }}
 
 
 
