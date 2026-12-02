@@ -17,8 +17,12 @@ RUN npm run build
 
 # ---- Stage 2: serve with nginx (unprivileged, runs as non-root) ----
 FROM nginxinc/nginx-unprivileged:stable-alpine
+
 USER root
-RUN apk update  && apk upgrade --no-cache
+RUN cat /etc/apk/world \
+ && apk upgrade --no-cache --available \
+ && apk add --no-cache --upgrade nginx \
+ && nginx -v
 USER nginx
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
