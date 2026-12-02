@@ -16,7 +16,7 @@ ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # ---- Stage 2: serve with nginx (unprivileged, runs as non-root) ----
-FROM nginxinc/nginx-unprivileged:stable-alpine
+FROM nginxinc/nginx-unprivileged:alpine3.24-perl
 
 USER root
 RUN apk del --no-cache \
