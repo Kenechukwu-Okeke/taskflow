@@ -82,10 +82,16 @@ jobs:
           build-args: |
             VITE_API_URL=/api/v1
 
-      - name: Inspect nginx base image
+      # - name: Inspect nginx base image
+      #   run: |
+      #     docker run --rm --user root nginxinc/nginx-unprivileged:stable-alpine \
+      #       sh -c "cat /etc/apk/repositories; apk update; apk policy nginx; nginx -v"
+
+      - name: Inspect built frontend image
         run: |
-          docker run --rm --user root nginxinc/nginx-unprivileged:stable-alpine \
-            sh -c "cat /etc/apk/repositories; apk update; apk policy nginx; nginx -v"
+          docker images --digests taskflow-client
+          docker run --rm --user root --entrypoint sh taskflow-client:latest \
+            -c "cat /etc/alpine-release; nginx -v; cat /etc/apk/world"
 
       - name: Run Backend Trivy vulnerability scanner
         id: trivy_backend_scan
