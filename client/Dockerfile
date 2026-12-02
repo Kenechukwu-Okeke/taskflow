@@ -19,9 +19,10 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:stable-alpine
 
 USER root
-RUN cat /etc/apk/world \
+RUN apk del --no-cache \
+      nginx-module-geoip nginx-module-image-filter \
+      nginx-module-njs nginx-module-xslt \
  && apk upgrade --no-cache --available \
- && apk add --no-cache --upgrade nginx \
  && nginx -v
 USER nginx
 
