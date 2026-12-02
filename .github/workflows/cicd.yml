@@ -145,7 +145,7 @@ jobs:
 
       - name: Push backend image to ECR
         run: |
-          docker push $ECR_REGISTRY/$BACKEND_IMAGE:$IMAGE_TAG
+          docker push ${{env.ECR_REGISTRY}}/${{env.BACKEND_IMAGE}}:${{env.IMAGE_TAG}}
 
 
       # --------------------------------
@@ -154,7 +154,7 @@ jobs:
 
       - name: Push frontend image to ECR
         run: |
-          docker push $ECR_REGISTRY/$FRONTEND_IMAGE:$IMAGE_TAG
+          docker push ${{env.ECR_REGISTRY}}/${{env.FRONTEND_IMAGE}}:${{env.IMAGE_TAG}}
 
 
 
