@@ -87,7 +87,7 @@ jobs:
           docker run --rm --user root nginxinc/nginx-unprivileged:stable-alpine \
             sh -c "cat /etc/apk/repositories; apk update; apk policy nginx; nginx -v"
 
-      - name: Run Trivy vulnerability scanner
+      - name: Run Backend Trivy vulnerability scanner
         id: trivy_backend_scan
         
         uses: aquasecurity/trivy-action@v0.36.0
@@ -99,7 +99,7 @@ jobs:
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
 
-      - name: Run Trivy vulnerability scanner
+      - name: Run frontend Trivy vulnerability scanner
         id: trivy_frontend_scan
         if: always() && steps.backend_image_build.outcome == 'success' && steps.frontend_image_build.outcome == 'success'
         uses: aquasecurity/trivy-action@v0.36.0
