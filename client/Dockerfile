@@ -19,11 +19,7 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:alpine3.24-perl
 
 USER root
-RUN apk del --no-cache \
-      nginx-module-geoip nginx-module-image-filter \
-      nginx-module-njs nginx-module-xslt \
- && apk upgrade --no-cache --available \
- && nginx -v
+RUN  apk upgrade --no-cache --available 
 USER nginx
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
