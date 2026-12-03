@@ -42,23 +42,23 @@ jobs:
       env:
         TEST_MONGO_URI: ${{ secrets.TEST_MONGO_URI }}
 
-    # - name: Depcheck
-    #   uses: dependency-check/Dependency-Check_Action@main
-    #   id: Depcheck
-    #   with:
-    #     project: 'test'
-    #     path: '.'
-    #     format: 'HTML'
-    #     out: 'reports' 
-    #     args: >
-    #       --nvdApiKey ${{ secrets.NVD_API_KEY }}
-    #       --failOnCVSS 7
-    # - name: Upload Test results
-    #   if: always()
-    #   uses: actions/upload-artifact@master
-    #   with:
-    #       name: Depcheck report
-    #       path: ${{github.workspace}}/reports
+    - name: Depcheck
+      uses: dependency-check/Dependency-Check_Action@main
+      id: Depcheck
+      with:
+        project: 'test'
+        path: '.'
+        format: 'HTML'
+        out: 'reports' 
+        args: >
+          --nvdApiKey ${{ secrets.NVD_API_KEY }}
+          --failOnCVSS 7
+    - name: Upload Test results
+      if: always()
+      uses: actions/upload-artifact@master
+      with:
+          name: Depcheck report
+          path: ${{github.workspace}}/reports
 
 
   
