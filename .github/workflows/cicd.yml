@@ -22,6 +22,11 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The test suite wipes and drops the shared Atlas test database,
+    # so two runs must never execute the tests at the same time.
+    concurrency:
+      group: taskflow-test-database
+      cancel-in-progress: false
 
     steps:
     - uses: actions/checkout@v6
