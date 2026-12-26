@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 
 dotenv.config();
 
@@ -49,6 +49,18 @@ const taskUpdateSchema = z.object({
   order: z.number().int(),
   listId: z.string()
 }).partial();
+
+// A database outage is the server's fault, so it must not be reported as bad input.
+const isDatabaseUnavailable = (error: unknown) =>
+  error instanceof Prisma.PrismaClientInitializationError ||
+  error instanceof Prisma.PrismaClientUnknownRequestError ||
+  (error instanceof Prisma.PrismaClientKnownRequestError &&
+    ['P1001', 'P1002', 'P1008', 'P1017', 'P2024'].includes(error.code));
+
+const fail = (res: express.Response, error: unknown, status: number, message: string) =>
+  isDatabaseUnavailable(error)
+    ? res.status(503).json({ error: 'Service temporarily unavailable' })
+    : res.status(status).json({ error: message });
 
 // Health Routes
 // Used by the load balancer. It must not query the database, so that a
@@ -125,7 +137,7 @@ app.post('/api/auth/register', async (req, res) => {
     });
   } catch (error) {
     console.error('Registration error:', error);
-    res.status(400).json({ error: 'Invalid input data' });
+    fail(res, error, 400, 'Invalid input data');
   }
 });
 
@@ -162,7 +174,7 @@ app.post('/api/auth/login', async (req, res) => {
     });
   } catch (error) {
     console.error('Login error:', error);
-    res.status(400).json({ error: 'Invalid input data' });
+    fail(res, error, 400, 'Invalid input data');
   }
 });
 
@@ -187,7 +199,7 @@ app.get('/api/lists', authenticateToken, async (req: any, res) => {
 
     res.json(lists);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch lists' });
+    fail(res, error, 500, 'Failed to fetch lists');
   }
 });
 
@@ -207,7 +219,7 @@ app.post('/api/lists', authenticateToken, async (req: any, res) => {
     
     res.json(list);
   } catch (error) {
-    res.status(400).json({ error: 'Invalid input data' });
+    fail(res, error, 400, 'Invalid input data');
   }
 });
 
@@ -226,7 +238,7 @@ app.delete('/api/lists/:id', authenticateToken, async (req: any, res) => {
 
     res.json({ message: 'List deleted successfully' });
   } catch (error) {
-    res.status(500).json({ error: 'Failed to delete list' });
+    fail(res, error, 500, 'Failed to delete list');
   }
 });
 
@@ -260,7 +272,7 @@ app.post('/api/lists/:listId/tasks', authenticateToken, async (req: any, res) =>
     res.json(task);
   } catch (error) {
     console.error('Task creation error:', error);
-    res.status(400).json({ error: 'Invalid input data' });
+    fail(res, error, 400, 'Invalid input data');
   }
 });
 
@@ -305,7 +317,7 @@ app.patch('/api/tasks/:id', authenticateToken, async (req: any, res) => {
     res.json(updatedTask);
   } catch (error) {
     console.error('Task update error:', error);
-    res.status(400).json({ error: 'Invalid input data' });
+    fail(res, error, 400, 'Invalid input data');
   }
 });
 
@@ -326,7 +338,7 @@ app.delete('/api/tasks/:id', authenticateToken, async (req: any, res) => {
 
     res.json({ message: 'Task deleted successfully' });
   } catch (error) {
-    res.status(500).json({ error: 'Failed to delete task' });
+    fail(res, error, 500, 'Failed to delete task');
   }
 });
 
