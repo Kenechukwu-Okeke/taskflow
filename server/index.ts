@@ -39,6 +39,35 @@ const taskSchema = z.object({
   order: z.number().int()
 });
 
+// PATCH accepts only these fields. No defaults, so omitted fields stay unchanged.
+const taskUpdateSchema = z.object({
+  title: z.string().min(1),
+  description: z.string().nullable(),
+  completed: z.boolean(),
+  priority: z.enum(['low', 'medium', 'high']),
+  deadline: z.string().refine((value) => !Number.isNaN(Date.parse(value))),
+  order: z.number().int(),
+  listId: z.string()
+}).partial();
+
+// Health Routes
+// Used by the load balancer. It must not query the database, so that a
+// database outage does not make Auto Scaling replace healthy servers.
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok' });
+});
+
+// Database check, for monitoring and troubleshooting.
+app.get('/health/db', async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: 'ok' });
+  } catch (error) {
+    console.error('Database health check failed:', error);
+    res.status(503).json({ status: 'unavailable' });
+  }
+});
+
 // Middleware
 const authenticateToken = (req: any, res: any, next: any) => {
   const authHeader = req.headers['authorization'];
@@ -237,6 +266,8 @@ app.post('/api/lists/:listId/tasks', authenticateToken, async (req: any, res) =>
 
 app.patch('/api/tasks/:id', authenticateToken, async (req: any, res) => {
   try {
+    const updates = taskUpdateSchema.parse(req.body);
+
     const task = await prisma.task.findFirst({
       where: {
         id: req.params.id,
@@ -250,14 +281,24 @@ app.patch('/api/tasks/:id', authenticateToken, async (req: any, res) => {
       return res.status(404).json({ error: 'Task not found' });
     }
 
+    // A task may only be moved to a list owned by the same user.
+    if (updates.listId) {
+      const targetList = await prisma.list.findFirst({
+        where: { id: updates.listId, userId: req.userId }
+      });
+
+      if (!targetList) {
+        return res.status(404).json({ error: 'List not found' });
+      }
+    }
+
     const updatedTask = await prisma.task.update({
       where: {
         id: req.params.id
       },
       data: {
-        ...req.body,
-        priority: req.body.priority || task.priority,
-        deadline: req.body.deadline ? new Date(req.body.deadline) : task.deadline
+        ...updates,
+        deadline: updates.deadline ? new Date(updates.deadline) : undefined
       }
     });
 
