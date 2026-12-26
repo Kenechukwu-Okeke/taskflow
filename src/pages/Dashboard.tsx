@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { LogOut, Plus, Layout } from 'lucide-react';
 import Button from '../components/Button';
@@ -28,12 +28,14 @@ export default function Dashboard() {
     addTask, 
     updateTask, 
     deleteTask,
+    moveTasks,
     setLists 
   } = useTaskLists();
   
   const [isLoading, setIsLoading] = useState(false);
   const [activeTask, setActiveTask] = useState<Task | null>(null);
-  const [activeList, setActiveList] = useState<string | null>(null);
+  // Lists as they were when the drag started, to find what changed on drop.
+  const listsBeforeDrag = useRef(lists);
 
   const handleAddList = async () => {
     const title = prompt('Enter list title:');
@@ -65,8 +67,8 @@ export default function Dashboard() {
     const { active } = event;
     const task = findTask(active.id as string);
     if (task) {
+      listsBeforeDrag.current = lists;
       setActiveTask(task);
-      setActiveList(findListContainingTask(task.id)?.id || null);
     }
   };
 
@@ -116,81 +118,48 @@ export default function Dashboard() {
     }));
   };
 
+  const handleDragCancel = () => {
+    setLists(listsBeforeDrag.current);
+    setActiveTask(null);
+  };
+
+  // handleDragOver has already moved the task into the list it is dropped on.
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
-    if (!over || !activeTask) return;
-
-    const activeList = findListContainingTask(active.id as string);
-    const overList = lists.find(list => {
-      if (list.id === over.id) return true;
-      return list.tasks.some(task => task.id === over.id);
-    });
-
-    if (activeList && overList) {
-      if (activeList.id === overList.id) {
-        // Reorder within the same list
-        const oldIndex = activeList.tasks.findIndex(t => t.id === active.id);
-        const newIndex = activeList.tasks.findIndex(t => t.id === over.id);
-
-        if (oldIndex !== newIndex) {
-          const newTasks = arrayMove(activeList.tasks, oldIndex, newIndex);
-          setLists(lists.map(list => {
-            if (list.id === activeList.id) {
-              return {
-                ...list,
-                tasks: newTasks.map((task, index) => ({
-                  ...task,
-                  order: index
-                }))
-              };
-            }
-            return list;
-          }));
-
-          await updateTask(active.id as string, { 
-            order: newIndex,
-            listId: activeList.id
-          });
-        }
-      } else {
-        // Move to different list
-        const overTask = overList.tasks.find(t => t.id === over.id);
-        const newOrder = overTask 
-          ? overList.tasks.indexOf(overTask)
-          : overList.tasks.length;
-
-        await updateTask(active.id as string, {
-          listId: overList.id,
-          order: newOrder
-        });
-
-        // Update local state to reflect the change
-        setLists(lists.map(list => {
-          if (list.id === activeList.id) {
-            return {
-              ...list,
-              tasks: list.tasks.filter(t => t.id !== active.id)
-            };
-          }
-          if (list.id === overList.id) {
-            const tasks = [...list.tasks];
-            tasks.splice(newOrder, 0, {
-              ...activeTask,
-              listId: overList.id,
-              order: newOrder
-            });
-            return {
-              ...list,
-              tasks: tasks.map((t, i) => ({ ...t, order: i }))
-            };
-          }
-          return list;
-        }));
-      }
+    if (!over || !activeTask) {
+      handleDragCancel();
+      return;
     }
-
     setActiveTask(null);
-    setActiveList(null);
+
+    const newLists = lists.map(list => {
+      const from = list.tasks.findIndex(task => task.id === active.id);
+      if (from === -1) {
+        return { ...list, tasks: list.tasks.map((task, order) => ({ ...task, order })) };
+      }
+      const to = list.tasks.findIndex(task => task.id === over.id);
+      const tasks = to === -1 ? list.tasks : arrayMove(list.tasks, from, to);
+      return {
+        ...list,
+        tasks: tasks.map((task, order) => ({ ...task, listId: list.id, order }))
+      };
+    });
+    setLists(newLists);
+
+    const before = new Map(
+      listsBeforeDrag.current.flatMap(list =>
+        list.tasks.map(task => [task.id, { listId: list.id, order: task.order }] as const)
+      )
+    );
+    const changes = newLists.flatMap(list =>
+      list.tasks
+        .filter(task => {
+          const old = before.get(task.id);
+          return old?.listId !== list.id || old.order !== task.order;
+        })
+        .map(task => ({ id: task.id, listId: list.id, order: task.order }))
+    );
+    if (changes.length) await moveTasks(changes);
   };
 
   const handleLogout = async () => {
@@ -243,6 +212,7 @@ export default function Dashboard() {
           onDragStart={handleDragStart}
           onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}
+          onDragCancel={handleDragCancel}
           collisionDetection={closestCorners}
         >
           <motion.div 

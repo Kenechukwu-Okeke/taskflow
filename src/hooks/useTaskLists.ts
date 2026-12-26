@@ -106,6 +106,19 @@ export function useTaskLists() {
     }
   };
 
+  // Saves new positions after drag and drop. The screen is already updated,
+  // so the lists are only reloaded if saving fails.
+  const moveTasks = async (changes: { id: string; listId: string; order: number }[]) => {
+    try {
+      await Promise.all(
+        changes.map(({ id, listId, order }) => axios.patch(`/api/tasks/${id}`, { listId, order }))
+      );
+    } catch (error) {
+      toast.error('Failed to move task');
+      await fetchLists();
+    }
+  };
+
   const deleteTask = async (taskId: string) => {
     setIsLoading(true);
     try {
@@ -134,6 +147,7 @@ export function useTaskLists() {
     addTask,
     updateTask,
     deleteTask,
+    moveTasks,
     setLists,
     fetchLists
   };
