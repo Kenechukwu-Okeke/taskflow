@@ -29,10 +29,10 @@ Order: a working dev path first (phases 0-7), then hardening (8-11). IAM is done
 - [x] S3 native locking (`use_lockfile`), tested with two concurrent runs
 
 ## Phase 3: Networking
-- [ ] VPC `10.0.0.0/16`, 2 AZs, 6 subnets, Internet Gateway
-- [ ] NAT: one in dev, one per AZ in prod
-- [ ] Route tables; database subnets have no default route
-- [ ] Outputs and verification
+- [x] VPC `10.0.0.0/16`, 2 AZs, 6 subnets, Internet Gateway
+- [x] NAT: one in dev, one per AZ in prod
+- [x] Route tables; database subnets have no default route
+- [x] Outputs and verification
 
 ## Phase 4: Security and IAM
 - [ ] Security groups: ALB -> app (80, Nginx) -> database (5432)
