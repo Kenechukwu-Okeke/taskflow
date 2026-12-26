@@ -35,10 +35,10 @@ Order: a working dev path first (phases 0-7), then hardening (8-11). IAM is done
 - [x] Outputs and verification
 
 ## Phase 4: Security and IAM
-- [ ] Security groups: ALB -> app (80, Nginx) -> database (5432)
-- [ ] EC2 instance role: Session Manager, CloudWatch, read the app's secrets only
-- [ ] Packer build permissions
-- [ ] No SSH ingress anywhere
+- [x] Security groups: ALB -> app (80, Nginx) -> database (5432)
+- [x] EC2 instance role: Session Manager, CloudWatch, read the app's secrets only
+- [x] Packer build permissions
+- [x] No SSH ingress anywhere
 
 ## Phase 5: Database and secrets
 - [ ] RDS PostgreSQL, private, encrypted, subnet group

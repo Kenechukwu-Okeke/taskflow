@@ -1,6 +1,6 @@
 # Architecture
 
-Status: the remote state backend and the dev network are deployed. Everything else is planned.
+Status: the remote state backend and the dev network, security groups and IAM roles are deployed. Everything else is planned.
 
 ## Requirements
 1. All AWS infrastructure is created by Terraform, from reusable modules.
@@ -68,6 +68,15 @@ Express listens on port 5000 behind Nginx and is not exposed outside the instanc
 
 The VPC's default security group has all its rules removed.
 
+## Identities
+| Identity | Permissions |
+|---|---|
+| `taskflow-<env>-app` (app servers) | Session Manager; read secrets under `taskflow/<env>/`; write logs under `/taskflow/<env>/`; publish `CWAgent` metrics |
+| `taskflow-<env>-packer` (image build instance) | Session Manager only |
+| `Terraform_User` (runs Terraform and Packer) | `AdministratorAccess` |
+
+Outbound from app servers is limited to HTTPS (443) and the database (5432).
+
 ## Terraform state
 | Item | Value |
 |---|---|
@@ -80,6 +89,8 @@ The VPC's default security group has all its rules removed.
 
 ## Known gaps
 - Terraform runs as the IAM user `Terraform_User` with a long-lived access key. IAM Identity Center would give temporary credentials.
+- `Terraform_User` has `AdministratorAccess`. Scoped plan and apply roles are planned with CI/CD (Phase 10).
+- The AWS managed policy `AmazonSSMManagedInstanceCore` lets instances read any SSM parameter; no secrets are kept there.
 - No HTTPS until a domain exists.
 
 ## Open items
