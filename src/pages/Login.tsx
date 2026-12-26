@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Input from '../components/Input';
 import Button from '../components/Button';
-import { LogIn } from 'lucide-react';
+import AuthLayout from '../components/AuthLayout';
+import { Lock, LogIn, Mail } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function Login() {
@@ -29,17 +30,12 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="max-w-md w-full space-y-8 bg-gray-800 p-8 rounded-xl shadow-lg">
-        <div className="text-center">
-          <LogIn className="mx-auto h-12 w-12 text-indigo-500" />
-          <h2 className="mt-6 text-3xl font-bold">Welcome back</h2>
-          <p className="mt-2 text-gray-400">Sign in to your account</p>
-        </div>
-
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+    <AuthLayout title="Welcome back" subtitle="Sign in and pick up where you left off.">
+        <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
           <Input
             label="Email address"
+            icon={Mail}
+            autoComplete="email"
             type="email"
             required
             value={email}
@@ -48,6 +44,8 @@ export default function Login() {
 
           <Input
             label="Password"
+            icon={Lock}
+            autoComplete="current-password"
             type="password"
             required
             value={password}
@@ -56,20 +54,22 @@ export default function Login() {
 
           <Button
             type="submit"
-            className="w-full"
+            className="btn-glow w-full py-3"
             isLoading={isLoading}
           >
-            Sign in
+            <span className="flex items-center justify-center gap-2">
+              <LogIn className="h-5 w-5" />
+              Sign in
+            </span>
           </Button>
 
           <p className="text-center text-gray-400">
             Don't have an account?{' '}
-            <Link to="/register" className="text-indigo-500 hover:text-indigo-400">
+            <Link to="/register" className="font-medium text-indigo-400 hover:text-fuchsia-300">
               Sign up
             </Link>
           </p>
         </form>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }
