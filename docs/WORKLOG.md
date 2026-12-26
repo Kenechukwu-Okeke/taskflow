@@ -42,3 +42,12 @@ One entry per action: what was done, why, and how it was checked. Source for the
 - **Outbound test:** a temporary `t3.micro` in a private app subnet reached the internet from the NAT Gateway's IP. Instance and its security group removed.
 - **Not tested separately:** a public test instance (the NAT path already uses the public route to the Internet Gateway).
 - **Running cost:** the NAT Gateway bills until destroyed (`terraform destroy` in `terraform/environments/dev`).
+
+## 2026-12-26: Phase 4, security and IAM (dev)
+
+- **Modules written:** `terraform/modules/security` (ALB, app, database security groups) and `terraform/modules/iam` (app and Packer build roles).
+- **Applied to dev:** 16 resources. A following plan showed no changes.
+- **Rules verified with the AWS CLI:** internet to ALB on 80, ALB to app on 80, app to database on 5432, app out on 443. No port 22.
+- **Tested with a temporary instance** (app role, app security group, then removed): registered with Session Manager; may read dev secrets; prod secrets and EC2 listing denied; HTTPS out works; HTTP out blocked.
+- **Found:** `Terraform_User` has `AdministratorAccess` (recorded as a known gap).
+- **Still to test when they exist:** ALB to app, app to database, and blocked access from the internet (Phases 5 and 7).
