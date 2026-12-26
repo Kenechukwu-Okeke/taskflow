@@ -86,3 +86,7 @@ Taskflow is a powerful, yet simple task management application built with React,
 -   [DND Kit](https://dndkit.com/)
 -   [Prisma](https://www.prisma.io/)
 -   [Neon.tech](https://neon.tech/)
+
+## Deployment
+
+Terraform, Ansible and Packer code for running TaskFlow on AWS: [taskflow-aws-three-tier-infrastructure](https://github.com/Kenechukwu-Okeke/taskflow-aws-three-tier-infrastructure).
