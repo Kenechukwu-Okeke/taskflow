@@ -41,14 +41,3 @@ Thumbs.db
 
 #graphify-output
 graphify-out/
-
-# Terraform (.terraform.lock.hcl stays committed)
-.terraform/
-*.tfstate
-*.tfstate.*
-*.tfplan
-crash.log
-
-# Packer
-packer_cache/
-packer-manifest.json
