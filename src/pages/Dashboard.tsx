@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { LogOut, Plus, Layout } from 'lucide-react';
+import { LogOut, Plus } from 'lucide-react';
 import Button from '../components/Button';
+import Logo from '../components/Logo';
 import ListCard from '../components/ListCard';
 import { useTaskLists } from '../hooks/useTaskLists';
 import { DndContext, DragEndEvent, DragOverEvent, DragStartEvent, closestCorners, pointerWithin } from '@dnd-kit/core';
@@ -174,14 +175,21 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-indigo-900">
       <header className="bg-gray-900/50 shadow-lg backdrop-blur-sm sticky top-0 z-10 border-b border-gray-700/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <Layout className="h-6 w-6 text-indigo-400" />
-              <h1 className="text-2xl font-bold text-white">Taskflow</h1>
+              <h1>
+                <Logo size="sm" />
+              </h1>
             </div>
             <div className="flex items-center space-x-4">
-              <span className="text-gray-300">Welcome, {user?.name}!</span>
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 font-semibold uppercase"
+              >
+                {user?.name?.charAt(0)}
+              </span>
+              <span className="hidden text-gray-300 sm:inline">Welcome, {user?.name}!</span>
               <Button
                 variant="ghost"
                 onClick={handleLogout}
@@ -240,7 +248,7 @@ export default function Dashboard() {
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center py-12"
+            className="mx-auto max-w-lg rounded-3xl border-2 border-dashed border-indigo-400/30 bg-gray-900/40 px-6 py-12 text-center"
           >
             <p className="text-gray-400 mb-4">No lists yet. Create your first list to get started!</p>
             <Button onClick={handleAddList} className="flex items-center space-x-2 mx-auto">
