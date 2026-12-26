@@ -1,6 +1,6 @@
 # Taskflow - Modern Task Management Application
 
-Taskflow is a powerful, yet simple task management application built with React, Node.js, and PostgreSQL. It features a beautiful UI, drag-and-drop functionality, and real-time updates.
+Taskflow is a powerful, yet simple task management application built with React, Node.js, and PostgreSQL. It features a beautiful UI, and drag-and-drop functionality.
 
 ## Features
 
@@ -9,7 +9,6 @@ Taskflow is a powerful, yet simple task management application built with React,
 -   🎯 Intuitive task management
 -   🔄 Drag and drop interface
 -   📋 Multiple task lists
--   ⚡ Real-time updates
 -   🎨 Modern UI/UX
 
 ## Tech Stack
@@ -58,7 +57,7 @@ Taskflow is a powerful, yet simple task management application built with React,
 
     ```bash
     npx prisma generate
-    npx prisma db push
+    npx prisma migrate dev
     ```
 
 5. Start the development server:
@@ -87,3 +86,7 @@ Taskflow is a powerful, yet simple task management application built with React,
 -   [DND Kit](https://dndkit.com/)
 -   [Prisma](https://www.prisma.io/)
 -   [Neon.tech](https://neon.tech/)
+
+## Deployment
+
+Terraform, Ansible and Packer code for running TaskFlow on AWS: [taskflow-aws-three-tier-infrastructure](https://github.com/Kenechukwu-Okeke/taskflow-aws-three-tier-infrastructure).
