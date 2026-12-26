@@ -33,3 +33,12 @@ One entry per action: what was done, why, and how it was checked. Source for the
 - **Verified with the AWS CLI:** versioning enabled, AES256 encryption, all public access blocked, `BucketOwnerEnforced`, TLS-only policy, old versions expire after 90 days.
 - **Bootstrap state migrated** into the bucket. `dev` and `prod` initialised with their own state keys.
 - **Locking tested** with a temporary configuration: while one apply held the `.tflock` object, a second run failed with `Error acquiring the state lock`. Test objects deleted.
+
+## 2026-12-26: Phase 3, networking (dev)
+
+- **Module written:** `terraform/modules/networking` (VPC, 6 subnets, Internet Gateway, NAT, route tables, outputs; default security group emptied).
+- **Applied to dev:** 24 resources, one NAT Gateway. A following plan showed no changes.
+- **Routes verified with the AWS CLI:** public to the Internet Gateway, both app tables to the NAT Gateway, database table with local route only.
+- **Outbound test:** a temporary `t3.micro` in a private app subnet reached the internet from the NAT Gateway's IP. Instance and its security group removed.
+- **Not tested separately:** a public test instance (the NAT path already uses the public route to the Internet Gateway).
+- **Running cost:** the NAT Gateway bills until destroyed (`terraform destroy` in `terraform/environments/dev`).

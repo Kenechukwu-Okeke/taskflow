@@ -1,6 +1,6 @@
 # Architecture
 
-Status: the remote state backend is deployed. Everything else is planned.
+Status: the remote state backend and the dev network are deployed. Everything else is planned.
 
 ## Requirements
 1. All AWS infrastructure is created by Terraform, from reusable modules.
@@ -58,6 +58,15 @@ Express listens on port 5000 behind Nginx and is not exposed outside the instanc
 | One NAT Gateway in dev, one per AZ in prod | Cost in dev, availability in prod | Dev loses outbound access if that AZ fails |
 | S3 native state locking | No DynamoDB table to manage | Needs Terraform 1.10 or later |
 | Health check does not query the database | A database outage must not replace healthy servers | Database health needs its own monitoring |
+
+## Routing
+| Route table | Subnets | Default route |
+|---|---|---|
+| public | Public A, B | Internet Gateway |
+| app (one per zone) | Private app A, B | NAT Gateway (dev: one shared) |
+| db | Private database A, B | None |
+
+The VPC's default security group has all its rules removed.
 
 ## Terraform state
 | Item | Value |
