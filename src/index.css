@@ -1,3 +1,30 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Primary button on the sign-in and sign-up pages. */
+.btn-glow {
+  background-image: linear-gradient(90deg, #4f46e5, #c026d3);
+  box-shadow: 0 10px 30px -10px rgba(139, 92, 246, 0.7);
+}
+.btn-glow:hover {
+  filter: brightness(1.12);
+}
+
+.dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* The logo underline draws itself once. */
+.logo-stroke {
+  stroke-dasharray: 1;
+  animation: draw-stroke 1.2s ease-out both;
+}
+@keyframes draw-stroke {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-stroke { animation: none; }
+}
